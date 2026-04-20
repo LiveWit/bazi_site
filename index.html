@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ 四柱推命トレーナー</title>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#FF6EB4;--peach:#FFB07C;--mint:#6EDFD0;--yellow:#FFD95A;--lav:#C49BE8;--sky:#7EC8E3;--bg:#FFF5FB;--text:#3D2050;--sh:rgba(196,155,232,0.3)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'M PLUS Rounded 1c',sans-serif;background:var(--bg);min-height:100vh;color:var(--text);
+background-image:radial-gradient(circle at 15% 15%,rgba(255,110,180,0.1) 0%,transparent 50%),radial-gradient(circle at 85% 85%,rgba(196,155,232,0.12) 0%,transparent 50%)}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;animation:tw 3s infinite ease-in-out;opacity:0.4}
+@keyframes tw{0%,100%{opacity:0.2;transform:scale(1)}50%{opacity:0.9;transform:scale(1.5)}}
+header{position:relative;z-index:1;text-align:center;padding:1.5rem 1rem 1rem;border-bottom:2px solid rgba(255,110,180,0.15)}
+.logo{font-family:'Kaisei Decol',serif;font-size:clamp(1.5rem,5vw,2.2rem);color:var(--text);letter-spacing:0.05em;text-shadow:2px 2px 0 rgba(196,155,232,0.4)}
+.logo span{color:var(--pink)}
+header p{color:var(--lav);font-size:0.82rem;margin-top:0.3rem}
+.stats{display:flex;justify-content:center;gap:1rem;padding:0.7rem;flex-wrap:wrap;position:relative;z-index:1}
+.stat{background:white;border:2px solid var(--lav);border-radius:25px;padding:0.3rem 1rem;font-weight:800;font-size:0.82rem;color:var(--text);box-shadow:3px 3px 0 var(--sh);display:flex;align-items:center;gap:0.4rem}
+.tabs{display:flex;justify-content:center;gap:0.5rem;padding:0.8rem;flex-wrap:wrap;position:relative;z-index:1}
+.tab{background:white;border:2px solid var(--lav);border-radius:25px;padding:0.45rem 1.1rem;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:700;font-size:0.8rem;color:var(--text);cursor:pointer;transition:all 0.2s;box-shadow:3px 3px 0 var(--sh)}
+.tab.on{background:linear-gradient(135deg,var(--pink),var(--lav));color:white;border-color:transparent}
+main{max-width:660px;margin:0 auto;padding:0 1rem 4rem;position:relative;z-index:1}
+.cats{display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;margin-bottom:1rem}
+.cat{background:white;border:2px solid rgba(196,155,232,0.4);border-radius:20px;padding:0.28rem 0.7rem;font-size:0.73rem;color:#806090;cursor:pointer;transition:all 0.2s}
+.cat.on,.cat:hover{border-color:var(--pink);color:var(--text);background:rgba(255,110,180,0.08)}
+.ctr{text-align:center;color:var(--lav);font-size:0.78rem;margin-bottom:0.7rem;font-weight:700}
+.scene{perspective:1000px;width:200px;height:280px;margin:0 auto 1rem;cursor:pointer}
+.inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.6s cubic-bezier(0.4,0,0.2,1)}
+.inner.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;overflow:hidden}
+.front{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.2rem 1rem;box-shadow:5px 6px 20px var(--sh),0 0 0 2px rgba(196,155,232,0.3)}
+.front::before{content:'';position:absolute;inset:10px;border:1.5px solid rgba(255,255,255,0.5);border-radius:12px;pointer-events:none}
+.card-emoji{font-size:3.5rem;filter:drop-shadow(0 0 10px rgba(255,215,90,0.5));margin:0.5rem 0}
+.card-name{font-family:'Kaisei Decol',serif;font-size:1.3rem;letter-spacing:0.08em;text-align:center}
+.card-read{font-size:0.72rem;opacity:0.6;margin-top:0.2rem;text-align:center}
+.card-cat-badge{font-size:0.68rem;font-weight:800;padding:0.2rem 0.7rem;border-radius:12px;margin-top:0.3rem}
+.back{transform:rotateY(180deg);background:white;border:2px solid var(--mint);padding:1rem 0.9rem;display:flex;flex-direction:column;gap:0.5rem;overflow-y:auto;box-shadow:5px 6px 20px rgba(110,223,208,0.25)}
+.back-name{font-family:'Kaisei Decol',serif;font-size:1rem;color:#2A8A80;text-align:center}
+.back-kws{display:flex;flex-wrap:wrap;gap:0.25rem;justify-content:center}
+.kw{background:rgba(110,223,208,0.12);border:1.5px solid var(--mint);border-radius:10px;padding:0.15rem 0.45rem;font-size:0.65rem;color:#2A8A80;font-weight:700}
+.back-mean{font-size:0.75rem;line-height:1.9;color:#506060}
+.back-tags{display:flex;flex-wrap:wrap;gap:0.25rem}
+.tp{background:rgba(110,223,208,0.1);border:1.5px solid var(--mint);border-radius:8px;padding:0.15rem 0.4rem;font-size:0.63rem;color:#2A8A80;font-weight:700}
+.tm{background:rgba(255,176,124,0.12);border:1.5px solid var(--peach);border-radius:8px;padding:0.15rem 0.4rem;font-size:0.63rem;color:#A05030;font-weight:700}
+.hint{text-align:center;color:var(--lav);font-size:0.78rem;margin-bottom:0.5rem;font-weight:700;animation:pu 2s infinite}
+@keyframes pu{0%,100%{opacity:0.4}50%{opacity:1}}
+.nav{display:flex;justify-content:center;gap:0.7rem}
+.btn{background:white;border:2px solid var(--lav);border-radius:25px;padding:0.55rem 1.3rem;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:0.82rem;color:var(--text);cursor:pointer;transition:all 0.2s;box-shadow:3px 3px 0 var(--sh)}
+.btn:hover{transform:translateY(-2px)}
+.btn.g{background:linear-gradient(135deg,var(--pink),var(--lav));color:white;border-color:transparent;box-shadow:3px 3px 0 rgba(180,100,200,0.3)}
+.pb{height:8px;background:rgba(196,155,232,0.15);border-radius:10px;margin-bottom:1rem;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--pink),var(--lav));border-radius:10px;transition:width 0.4s}
+.qcard{background:white;border:2.5px solid rgba(196,155,232,0.3);border-radius:20px;padding:1.5rem;text-align:center;margin-bottom:1rem;box-shadow:4px 5px 18px var(--sh)}
+.q-emoji{font-size:3rem;margin-bottom:0.5rem}
+.q-name{font-family:'Kaisei Decol',serif;font-size:1.4rem;color:var(--text)}
+.q-read{color:var(--lav);font-size:0.75rem;margin-top:0.2rem}
+.q-inst{color:var(--lav);font-size:0.78rem;margin-top:0.5rem;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:1rem}
+.opt{background:white;border:2px solid var(--lav);border-radius:14px;padding:0.8rem 0.6rem;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:700;font-size:0.8rem;color:var(--text);cursor:pointer;transition:all 0.2s;box-shadow:3px 3px 0 var(--sh);text-align:center}
+.opt:hover{border-color:var(--pink)}
+.opt.ok{background:rgba(110,223,208,0.15);border-color:var(--mint);color:#2A8A80;animation:pop 0.3s ease}
+.opt.ng{background:rgba(255,176,124,0.15);border-color:var(--peach);color:#A05030}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+.fb{text-align:center;padding:0.7rem;border-radius:14px;font-weight:800;font-size:0.85rem;margin-bottom:0.8rem;display:none}
+.fb.ok{background:rgba(110,223,208,0.15);border:2px solid var(--mint);color:#2A8A80}
+.fb.ng{background:rgba(255,176,124,0.15);border:2px solid var(--peach);color:#A05030}
+#res{display:none;text-align:center;background:white;border:2.5px solid rgba(196,155,232,0.3);border-radius:20px;padding:2.5rem 2rem;box-shadow:4px 5px 18px var(--sh)}
+.ri{font-size:3.5rem;margin-bottom:0.6rem}
+.rt{font-family:'Kaisei Decol',serif;font-size:1.3rem;color:var(--text);margin-bottom:0.4rem}
+.rs{font-size:2.5rem;font-weight:800;color:var(--lav)}
+.rm{color:#806090;font-size:0.83rem;margin:0.5rem 0 1.5rem;line-height:1.7}
+.lfl{display:flex;gap:0.35rem;flex-wrap:wrap;justify-content:center;margin-bottom:0.7rem}
+.fb2{background:white;border:2px solid rgba(196,155,232,0.3);border-radius:20px;padding:0.25rem 0.65rem;font-size:0.72rem;color:#806090;cursor:pointer;transition:all 0.2s}
+.fb2.on,.fb2:hover{border-color:var(--pink);color:var(--text)}
+.ls{width:100%;background:white;border:2px solid rgba(196,155,232,0.4);border-radius:25px;padding:0.55rem 1.1rem;color:var(--text);font-size:0.82rem;outline:none;margin-bottom:0.8rem;box-shadow:3px 3px 0 var(--sh)}
+.ls:focus{border-color:var(--pink)}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:0.6rem}
+.lc{background:white;border:2px solid rgba(196,155,232,0.25);border-radius:14px;padding:0.8rem 0.5rem;text-align:center;cursor:pointer;transition:all 0.2s;box-shadow:3px 3px 0 var(--sh)}
+.lc:hover{border-color:var(--pink);transform:translateY(-2px)}
+.lc-em{font-size:1.8rem;margin-bottom:0.3rem}
+.lc-nm{font-family:'Kaisei Decol',serif;font-size:0.78rem;color:var(--text)}
+.lc-rd{font-size:0.62rem;color:#A090B0;margin-top:0.1rem}
+.lc-cat{font-size:0.62rem;font-weight:800;margin-top:0.2rem}
+.mo{display:none;position:fixed;inset:0;background:rgba(61,32,80,0.5);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.mo.on{display:flex}
+.mb{background:white;border:3px solid var(--lav);border-radius:22px;padding:1.8rem 1.5rem;max-width:380px;width:100%;max-height:90vh;overflow-y:auto;animation:mIn 0.3s ease;display:flex;flex-direction:column;align-items:center;gap:0.6rem;box-shadow:0 20px 50px rgba(100,50,150,0.2)}
+@keyframes mIn{from{transform:scale(0.85);opacity:0}to{transform:scale(1);opacity:1}}
+.mb-em{font-size:3.5rem}
+.mb-nm{font-family:'Kaisei Decol',serif;font-size:1.4rem;color:var(--text)}
+.mb-rd{font-size:0.8rem;color:#A090B0}
+.mb-cat{font-size:0.75rem;font-weight:800;padding:0.25rem 0.8rem;border-radius:15px}
+.mb-kws{display:flex;flex-wrap:wrap;gap:0.3rem;justify-content:center}
+.mb-mean{font-size:0.83rem;line-height:2;color:#506060;text-align:center}
+.mb-tags{display:flex;flex-wrap:wrap;gap:0.3rem;justify-content:center}
+.mc{width:100%;background:linear-gradient(135deg,var(--pink),var(--lav));color:white;border:none;border-radius:12px;padding:0.7rem;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;cursor:pointer;font-size:0.9rem;margin-top:0.5rem}
+@media(max-width:480px){.opts{grid-template-columns:1fr}.scene{width:180px;height:252px}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<header>
+  <div class="logo">✨ 四柱推命<span>トレーナー</span></div>
+  <p>通変星・空亡の特徴を楽しく覚えよう 🌙</p>
+</header>
+<div class="stats">
+  <div class="stat">⭐ <strong id="sc">0</strong> pt</div>
+  <div class="stat">🔥 <strong id="st">0</strong> 連続</div>
+  <div class="stat">📚 <strong id="lc">0</strong>/16 枚</div>
+</div>
+<div class="tabs">
+  <button class="tab on" onclick="setMode('flash')">🃏 フラッシュカード</button>
+  <button class="tab" onclick="setMode('quiz')">❓ クイズ</button>
+  <button class="tab" onclick="setMode('list')">📖 一覧</button>
+</div>
+<main>
+  <div id="pf">
+    <div class="cats" id="cats"></div>
+    <div class="ctr" id="ctr"></div>
+    <div class="scene" onclick="flipCard()">
+      <div class="inner" id="ci">
+        <div class="face front" id="front"></div>
+        <div class="face back">
+          <div class="back-name" id="bn"></div>
+          <div class="back-kws" id="bk"></div>
+          <div class="back-mean" id="bm"></div>
+          <div class="back-tags" id="bt"></div>
+        </div>
+      </div>
+    </div>
+    <p class="hint">👆 タップしてめくる</p>
+    <div class="nav">
+      <button class="btn" onclick="prev()">← 前へ</button>
+      <button class="btn g" onclick="next()">次へ →</button>
+    </div>
+  </div>
+  <div id="pq" style="display:none">
+    <div class="pb"><div class="pf" id="qp"></div></div>
+    <div id="qc">
+      <div class="qcard">
+        <div class="q-emoji" id="qe"></div>
+        <div class="q-name" id="qn"></div>
+        <div class="q-read" id="qr"></div>
+        <div class="q-inst">この星・空亡のキャラクターは？</div>
+      </div>
+      <div class="opts" id="op"></div>
+      <div class="fb" id="qf"></div>
+      <div style="text-align:center"><button class="btn g" id="qnb" onclick="nextQ()" style="display:none">次の問題 →</button></div>
+    </div>
+    <div id="res">
+      <div class="ri" id="ri"></div>
+      <div class="rt">クイズ終了！</div>
+      <div class="rs" id="rs"></div>
+      <div class="rm" id="rm"></div>
+      <button class="btn g" onclick="startQ()">もう一度！</button>
+    </div>
+  </div>
+  <div id="pl" style="display:none">
+    <div class="lfl" id="lfl"></div>
+    <input class="ls" id="ls" placeholder="🔍 名前・キーワードで検索" oninput="filterL()">
+    <div class="lg" id="lg"></div>
+  </div>
+</main>
+<div class="mo" id="mo"><div class="mb">
+  <div class="mb-em" id="me"></div>
+  <div class="mb-nm" id="mn"></div>
+  <div class="mb-rd" id="mr"></div>
+  <div class="mb-cat" id="mc2"></div>
+  <div class="mb-kws" id="mk"></div>
+  <div class="mb-mean" id="mm"></div>
+  <div class="mb-tags" id="mtags"></div>
+  <button class="mc" onclick="document.getElementById('mo').classList.remove('on')">閉じる ✕</button>
+</div></div>
+
+<script>
+var CARDS = [
+  // 通変星
+  {id:0, cat:'通変星', nm:'比肩', rd:'ひけん', em:'🌱', yn:'⊕陽',
+   col:'#6EDFD0', bg:'#E8FAF8',
+   k:['負けず嫌い','自立','マイペース','頑固','行動力'],
+   pos:['自立心が強い','負けず嫌いで粘り強い','マイペースに進める'],
+   neg:['頑固になりやすい','協調性に欠けることも'],
+   m:'負けず嫌いで自立心の強いキャラクター。自分のペースで物事を進める力があり、目標に向かってまっすぐ進む。誰にも頼らず自分の力でやり遂げようとする姿勢が特徴。'},
+
+  {id:1, cat:'通変星', nm:'劫財', rd:'ごうざい', em:'🎭', yn:'⊖陰',
+   col:'#FFB07C', bg:'#FFF3EA',
+   k:['ちゃっかり','女優気質','勝負師','積極的','浪費'],
+   pos:['ちゃっかり上手','勝負強い','積極的で華がある'],
+   neg:['浪費しやすい','計算高く見られることも'],
+   m:'ちゃっかりした女優気質のキャラクター。場の空気を読むのが上手く、うまく立ち回る才能がある。勝負どころでの強さと華やかさが魅力。'},
+
+  {id:2, cat:'通変星', nm:'食神', rd:'しょくじん', em:'🍀', yn:'⊕陽',
+   col:'#FFD95A', bg:'#FFFBEA',
+   k:['楽しく','おおらか','食福','表現力','のんびり'],
+   pos:['おおらかで明るい','楽しむことが得意','食と表現の才能'],
+   neg:['のんびりしすぎることも','努力が続かないことも'],
+   m:'楽しくおおらかなキャラクター。人生を楽しむことが得意で、食や表現に関する才能がある。周囲を和ませる存在で、食べることや趣味を心から楽しむ。'},
+
+  {id:3, cat:'通変星', nm:'傷官', rd:'しょうかん', em:'💫', yn:'⊖陰',
+   col:'#C49BE8', bg:'#F5EEFF',
+   k:['傷つきやすい','ロマンチスト','芸術','感受性','繊細'],
+   pos:['芸術的才能が高い','感受性豊か','ロマンチックで個性的'],
+   neg:['傷つきやすい','批判的になることも','神経質になりやすい'],
+   m:'傷つきやすいロマンチストのキャラクター。繊細な感受性と芸術的な才能を持つ。深く感じ、深く傷つく。その豊かな感性が創造的な表現につながる。'},
+
+  {id:4, cat:'通変星', nm:'偏財', rd:'へんざい', em:'💫', yn:'⊕陽',
+   col:'#FFD95A', bg:'#FFFBEA',
+   k:['人脈','商売人','社交的','行動力','浮き沈み'],
+   pos:['人脈が広い','商売の才がある','社交的で行動力がある'],
+   neg:['浮き沈みが激しい','散財しやすい'],
+   m:'人脈が広い商売人気質のキャラクター。人との縁を活かして仕事を広げる才能がある。社交的で行動力があり、ビジネスチャンスを嗅ぎ取る嗅覚が鋭い。'},
+
+  {id:5, cat:'通変星', nm:'正財', rd:'せいざい', em:'🏦', yn:'⊖陰',
+   col:'#6EDFD0', bg:'#E8FAF8',
+   k:['節約','しっかり者','堅実','蓄財','几帳面'],
+   pos:['節約上手','堅実でしっかり者','コツコツ蓄財できる'],
+   neg:['融通が利かないことも','変化を嫌う'],
+   m:'節約上手なしっかり者キャラクター。コツコツと積み上げることが得意で、堅実な生き方を好む。几帳面で計画的、財をしっかり管理する能力がある。'},
+
+  {id:6, cat:'通変星', nm:'偏官', rd:'へんかん', em:'⚔️', yn:'⊕陽',
+   col:'#FF6EB4', bg:'#FFF0F8',
+   k:['姉御肌','リーダー','行動力','短気','勝負強い'],
+   pos:['姉御肌でリーダーシップがある','行動力がある','勝負強い'],
+   neg:['短気になりやすい','衝動的'],
+   m:'姉御肌のリーダーキャラクター。面倒見がよく、率先して動く行動力がある。七殺とも呼ばれ、強い意志と決断力で周囲を引っ張っていく存在。'},
+
+  {id:7, cat:'通変星', nm:'正官', rd:'せいかん', em:'👑', yn:'⊖陰',
+   col:'#C49BE8', bg:'#F5EEFF',
+   k:['真面目','エリート','地位','評価','資格'],
+   pos:['真面目で誠実','地位や名誉を大切にする','資格取得が得意'],
+   neg:['人目を気にしすぎることも','プレッシャーに弱い'],
+   m:'真面目なエリートキャラクター。人からどう見られるかを意識し、社会的地位や資格取得に熱心。責任感が強く礼儀正しい。周囲からの評価を大切にする。'},
+
+  {id:8, cat:'通変星', nm:'偏印', rd:'へんいん', em:'🔮', yn:'⊕陽',
+   col:'#7EC8E3', bg:'#EAF8FF',
+   k:['変わり者','オタク','直感','独自性','マニアック'],
+   pos:['独自の世界観がある','直感力が高い','マニアックな知識がある'],
+   neg:['変わり者と見られることも','孤独になりやすい'],
+   m:'変わり者のオタクキャラクター。独自の世界に没頭し、マニアックな知識と鋭い直感を持つ。梟神とも呼ばれ、周囲とは少し違うユニークな視点で物事を見る。'},
+
+  {id:9, cat:'通変星', nm:'印綬', rd:'いんじゅ', em:'📚', yn:'⊖陰',
+   col:'#FFB07C', bg:'#FFF3EA',
+   k:['古いもの好き','書物','調べる','学問','知識欲'],
+   pos:['知識欲が旺盛','古いものや書物が好き','調べることが得意'],
+   neg:['現実離れすることも','行動より思考が先になりやすい'],
+   m:'古いものや書物が大好きなキャラクター。調べることが得意で知識欲が旺盛。学問や歴史、伝統的なものへの造詣が深く、じっくり研究することに喜びを感じる。'},
+
+  // 空亡
+  {id:10, cat:'空亡', nm:'戌亥空亡', rd:'いぬいくうぼう', em:'❄️', yn:'1〜10',
+   col:'#7EC8E3', bg:'#EAF8FF',
+   k:['冷静','クール','上品','知性','品格'],
+   pos:['冷静で落ち着いている','上品で知性がある','品格がある'],
+   neg:['冷たく見られることも','感情表現が苦手'],
+   m:'冷静でクールな上品キャラクター。感情に流されず知性的に物事を判断する。上品な雰囲気と品格を持ち、周囲から一目置かれる存在。干支番号1〜10番。'},
+
+  {id:11, cat:'空亡', nm:'申酉空亡', rd:'さるとりくうぼう', em:'🎈', yn:'11〜20',
+   col:'#FFD95A', bg:'#FFFBEA',
+   k:['子ども','自由人','無邪気','自由','天真爛漫'],
+   pos:['天真爛漫で自由','無邪気で明るい','子どものような純粋さ'],
+   neg:['無責任に見られることも','飽きっぽいことも'],
+   m:'子どものような自由人キャラクター。天真爛漫で無邪気、自由を愛する心を持つ。型にはまらない自由な発想と行動力で周囲を驚かせる。干支番号11〜20番。'},
+
+  {id:12, cat:'空亡', nm:'午未空亡', rd:'うまひつじくうぼう', em:'🌸', yn:'21〜30',
+   col:'#FF6EB4', bg:'#FFF0F8',
+   k:['じっくり','我慢強い','粘り強さ','忍耐','着実'],
+   pos:['じっくり粘り強く進める','我慢強い','着実に積み上げる'],
+   neg:['動き出すまで時間がかかることも','頑固になりやすい'],
+   m:'じっくり我慢強いキャラクター。焦らずコツコツと積み上げることが得意。忍耐力があり、時間をかけてしっかりと結果を出す。干支番号21〜30番。'},
+
+  {id:13, cat:'空亡', nm:'辰巳空亡', rd:'たつみくうぼう', em:'🌻', yn:'31〜40',
+   col:'#FFB07C', bg:'#FFF3EA',
+   k:['お人よし','庶民的','親しみやすい','人情','温かい'],
+   pos:['親しみやすくお人よし','庶民的で温かい','人情味がある'],
+   neg:['騙されやすいことも','損をしやすい'],
+   m:'お人よしな庶民キャラクター。親しみやすく温かい人情味を持つ。人に優しくできる反面、騙されやすい一面も。庶民的な感覚で地に足のついた生き方をする。干支番号31〜40番。'},
+
+  {id:14, cat:'空亡', nm:'寅卯空亡', rd:'とらうくうぼう', em:'💡', yn:'41〜50',
+   col:'#6EDFD0', bg:'#E8FAF8',
+   k:['現実派','器用','臨機応変','実用的','スマート'],
+   pos:['現実的で器用','臨機応変に対応できる','実用的でスマート'],
+   neg:['理想が持ちにくいことも','感情より理屈で考えやすい'],
+   m:'現実派の器用なキャラクター。臨機応変に状況に対応できるスマートさを持つ。実用的で効率よく物事を進める。夢より現実を重視した賢い生き方が得意。干支番号41〜50番。'},
+
+  {id:15, cat:'空亡', nm:'子丑空亡', rd:'ねうしくうぼう', em:'✨', yn:'51〜60',
+   col:'#C49BE8', bg:'#F5EEFF',
+   k:['華やか','営業上手','コミュニケーション','明るい','人気者'],
+   pos:['華やかで明るい','営業やコミュニケーションが得意','人気者になりやすい'],
+   neg:['八方美人に見られることも','深い関係が苦手なことも'],
+   m:'華やかな営業上手キャラクター。コミュニケーション能力が高く、どんな場でも明るく振る舞える。人を惹きつける魅力があり、営業や対人関係で才能を発揮する。干支番号51〜60番。'}
+];
+
+var CATS = {all:'全て', '通変星':'通変星⊕⊖', '空亡':'空亡'};
+var CAT_COLORS = {'通変星':'#FF6EB4', '空亡':'#7EC8E3'};
+
+var filt = CARDS.slice(), cur = 0, flipped = false;
+var score = 0, streak = 0, learned = {};
+var qord = [], qidx = 0, qscore = 0, qans = false, lcat = 'all';
+
+window.onload = function() {
+  createStars();
+  buildCats();
+  buildLFL();
+  renderF();
+  renderL();
+  startQ();
+};
+
+function createStars() {
+  var s = document.getElementById('stars');
+  var colors = ['#FF6EB4','#C49BE8','#FFD95A','#6EDFD0','#7EC8E3'];
+  for (var i = 0; i < 18; i++) {
+    var d = document.createElement('div');
+    d.className = 'star';
+    d.style.left = Math.random()*100+'%';
+    d.style.top = Math.random()*100+'%';
+    d.style.width = d.style.height = (4+Math.random()*6)+'px';
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDelay = Math.random()*3+'s';
+    s.appendChild(d);
+  }
+}
+
+function buildCats() {
+  var h = '';
+  Object.keys(CATS).forEach(function(k, i) {
+    h += '<button class="cat'+(i===0?' on':'')+'" data-c="'+k+'" onclick="filterCat(this)">'+CATS[k]+'</button>';
+  });
+  document.getElementById('cats').innerHTML = h;
+}
+
+function buildLFL() {
+  var h = '';
+  Object.keys(CATS).forEach(function(k, i) {
+    h += '<button class="fb2'+(i===0?' on':'')+'" data-c="'+k+'" onclick="setLC(this)">'+CATS[k]+'</button>';
+  });
+  document.getElementById('lfl').innerHTML = h;
+}
+
+function filterCat(btn) {
+  document.querySelectorAll('.cat').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  var c = btn.getAttribute('data-c');
+  filt = c==='all' ? CARDS.slice() : CARDS.filter(function(x){return x.cat===c;});
+  cur = 0; renderF();
+}
+
+function renderF() {
+  var c = filt[cur];
+  flipped = false;
+  document.getElementById('ci').classList.remove('flip');
+  document.getElementById('ctr').textContent = (cur+1)+' / '+filt.length;
+
+  var col = c.col || '#C49BE8';
+  document.getElementById('front').style.background = c.bg || '#FFF5FB';
+  document.getElementById('front').innerHTML =
+    '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.2rem 1rem">'+
+    '<div class="card-cat-badge" style="background:'+col+'22;color:'+col+';border:1.5px solid '+col+'">'+c.cat+' '+c.yn+'</div>'+
+    '<div class="card-emoji">'+c.em+'</div>'+
+    '<div style="text-align:center"><div class="card-name" style="color:'+col+'">'+c.nm+'</div>'+
+    '<div class="card-read">（'+c.rd+'）</div></div>'+
+    '</div>';
+
+  document.getElementById('bn').textContent = c.nm+'（'+c.rd+'）';
+  document.getElementById('bk').innerHTML = c.k.map(function(x){return '<span class="kw">'+x+'</span>';}).join('');
+  document.getElementById('bm').textContent = c.m;
+  document.getElementById('bt').innerHTML =
+    c.pos.map(function(x){return '<span class="tp">✓ '+x+'</span>';}).join('')+
+    c.neg.map(function(x){return '<span class="tm">△ '+x+'</span>';}).join('');
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('ci').classList.toggle('flip', flipped);
+  if (flipped) { learned[filt[cur].id] = true; updateS(); }
+}
+function next() { cur=(cur+1)%filt.length; renderF(); }
+function prev() { cur=(cur-1+filt.length)%filt.length; renderF(); }
+
+function startQ() {
+  qord = CARDS.slice().sort(function(){return Math.random()-0.5;});
+  qidx=0; qscore=0; qans=false;
+  document.getElementById('res').style.display='none';
+  document.getElementById('qc').style.display='block';
+  renderQ();
+}
+
+function renderQ() {
+  if (qidx >= qord.length) { showR(); return; }
+  var c = qord[qidx]; qans = false;
+  document.getElementById('qp').style.width = (qidx/qord.length*100)+'%';
+  document.getElementById('qe').textContent = c.em;
+  document.getElementById('qn').textContent = c.nm;
+  document.getElementById('qr').textContent = '（'+c.rd+'）';
+  document.getElementById('qf').style.display='none';
+  document.getElementById('qnb').style.display='none';
+  var wrong = CARDS.filter(function(x){return x.id!==c.id;}).sort(function(){return Math.random()-0.5;}).slice(0,3);
+  var opts = wrong.map(function(w){return w.k[0];}).concat([c.k[0]]).sort(function(){return Math.random()-0.5;});
+  document.getElementById('op').innerHTML = opts.map(function(o){
+    return '<button class="opt" data-v="'+o+'" data-a="'+c.k[0]+'" onclick="ans(this)">'+o+'</button>';
+  }).join('');
+}
+
+function ans(btn) {
+  if (qans) return; qans = true;
+  var chosen = btn.getAttribute('data-v');
+  var correct = btn.getAttribute('data-a');
+  var ok = chosen === correct;
+  document.querySelectorAll('.opt').forEach(function(b){if(b.getAttribute('data-v')===correct)b.classList.add('ok');});
+  if (ok) { btn.classList.add('ok'); qscore++; streak++; score+=10+Math.min(streak*2,20); }
+  else { btn.classList.add('ng'); streak=0; }
+  var fb = document.getElementById('qf');
+  fb.className = 'fb '+(ok?'ok':'ng');
+  fb.textContent = ok ? '🎉 正解！' : '❌ 不正解… 正解は「'+correct+'」';
+  fb.style.display = 'block';
+  document.getElementById('qnb').style.display = 'inline-block';
+  updateS();
+}
+
+function nextQ() { qidx++; renderQ(); }
+
+function showR() {
+  document.getElementById('qc').style.display='none';
+  document.getElementById('res').style.display='block';
+  var p = Math.round(qscore/qord.length*100);
+  document.getElementById('ri').textContent = p>=80?'🏆':p>=60?'⭐':'🔮';
+  document.getElementById('rs').textContent = qscore+' / '+qord.length;
+  document.getElementById('rm').textContent = '正解率 '+p+'%。'+(p>=80?'四柱推命マスターです！':p>=60?'よく頑張りました！':'一覧で復習しましょう。');
+}
+
+function setLC(btn) {
+  lcat = btn.getAttribute('data-c');
+  document.querySelectorAll('.fb2').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  filterL();
+}
+
+function filterL() {
+  var q = document.getElementById('ls').value;
+  var cards = lcat==='all' ? CARDS : CARDS.filter(function(c){return c.cat===lcat;});
+  if (q) cards = cards.filter(function(c){
+    return c.nm.indexOf(q)>=0 || c.rd.indexOf(q)>=0 || c.k.some(function(x){return x.indexOf(q)>=0;});
+  });
+  var col;
+  document.getElementById('lg').innerHTML = cards.map(function(c){
+    col = c.col || '#C49BE8';
+    return '<div class="lc" onclick="openM('+c.id+')">'+
+      '<div class="lc-em">'+c.em+'</div>'+
+      '<div class="lc-nm">'+c.nm+'</div>'+
+      '<div class="lc-rd">'+c.rd+'</div>'+
+      '<div class="lc-cat" style="color:'+col+'">'+c.cat+' '+c.yn+'</div>'+
+      '</div>';
+  }).join('');
+}
+
+function renderL() { filterL(); }
+
+function openM(id) {
+  var c = CARDS[id];
+  var col = c.col || '#C49BE8';
+  document.getElementById('me').textContent = c.em;
+  document.getElementById('mn').textContent = c.nm;
+  document.getElementById('mr').textContent = '（'+c.rd+'）';
+  document.getElementById('mc2').textContent = c.cat+' '+c.yn;
+  document.getElementById('mc2').style.background = col+'22';
+  document.getElementById('mc2').style.color = col;
+  document.getElementById('mk').innerHTML = c.k.map(function(x){return '<span class="kw">'+x+'</span>';}).join('');
+  document.getElementById('mm').textContent = c.m;
+  document.getElementById('mtags').innerHTML =
+    c.pos.map(function(x){return '<span class="tp">✓ '+x+'</span>';}).join('')+
+    c.neg.map(function(x){return '<span class="tm">△ '+x+'</span>';}).join('');
+  document.getElementById('mo').classList.add('on');
+}
+
+function setMode(m) {
+  document.getElementById('pf').style.display = m==='flash'?'block':'none';
+  document.getElementById('pq').style.display = m==='quiz'?'block':'none';
+  document.getElementById('pl').style.display = m==='list'?'block':'none';
+  document.querySelectorAll('.tab').forEach(function(b,i){b.classList.toggle('on',['flash','quiz','list'][i]===m);});
+  if (m==='quiz') startQ();
+  if (m==='list') renderL();
+}
+
+function updateS() {
+  document.getElementById('sc').textContent = score;
+  document.getElementById('st').textContent = streak;
+  document.getElementById('lc').textContent = Object.keys(learned).length;
+}
+</script>
+</body>
+</html>
